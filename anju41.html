@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Interactive</title>
+    <style>
+        /* Define our core interactive color palette */
+        :root {
+            --primary: #6c5ce7;       /* Royal Purple */
+            --primary-hover: #5a4bcf; /* Darker Purple for Hover */
+            --bg-page: #f9f9ff;      /* Very faint purplish-grey background */
+            --input-border: #e0e0e0; /* Neutral border */
+            --input-focus: #c5bdf2;  /* Focus glow color */
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-page);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* The main "Card" where the form lives */
+        #contactForm {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            /* Subtler, more modern depth shadow */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+            width: 100%;
+            max-width: 420px;
+            
+            /* ---- Animation: Glide-In on Load ---- */
+            opacity: 0; /* Start hidden */
+            transform: translateY(20px); /* Start slightly below */
+            animation: formGlideIn 0.8s ease forwards; /* Execute the glide-in */
+        }
+
+        /* Defines the motion for the glide-in animation */
+        @keyframes formGlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2d3436;
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        /* Styling for ALL input and textarea fields */
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px; /* Increased padding for modern feel */
+            margin-bottom: 20px;
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            color: #2d3436;
+            background: #fff;
+            
+            /* ---- INTERACTIVE TRANSITION ---- */
+            /* Smoothly animates any change in border or shadow */
+            transition: all 0.3s ease; 
+        }
+
+        textarea { resize: none; /* Prevents awkward manual resizing */ }
+
+        /* ---- INTERACTIVE FOCUS STATE ---- */
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary); /* Changes border to royal purple */
+            box-shadow: 0 0 0 4px var(--input-focus); /* Subtle purple outer glow */
+            /* "Elevates" the field by slightly pushing it up */
+            transform: translateY(-2px); 
+        }
+
+        /* The main submit button */
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary); /* The primary purple */
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            
+            /* ---- INTERACTIVE TRANSITION ---- */
+            /* Animates background and shadow changes */
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* ---- INTERACTIVE HOVER STATE ---- */
+        button:hover:not(:disabled) {
+            background: var(--primary-hover); /* Changes to darker purple */
+            /* Stronger depth shadow makes it feel active */
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3); 
+        }
+        
+        /* ---- INTERACTIVE ACTIVE/CLICK STATE ---- */
+        button:active:not(:disabled) {
+            transform: translateY(1px); /* Slight press-down feeling */
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.2);
+        }
+
+        /* ---- INTERACTIVE DISABLED STATE ---- */
+        /* Used when sending, indicates a process is happening */
+        button:disabled {
+            background: #cbd5e1;
+            cursor: wait;
+        }
+
+        /* The status message that appears below the form */
+        #status {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            /* Start hidden and animate in when needed */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Class used by JavaScript to make the status message appear */
+        #status.visible { opacity: 1; }
+        .success-text { color: #2ecc71; } /* Green for success */
+        .error-text { color: #e74c3c; }   /* Red for error */
+
+    </style>
+</head>
+<body>
+
+<form id="contactForm">
+    <h2>Get in Touch</h2>
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+    <input type="tel" name="phone" placeholder="Phone Number" required>
+    <textarea name="message" placeholder="Your Message" rows="5" required></textarea>
+    <button type="submit" id="submitBtn">Send Message</button>
+    <div id="status"></div>
+</form>
+
+<script>
+    // YOUR ORIGINAL SCRIPT URL - Kept as-is so data still sends to your Sheet!
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzxQNHExIB2IUFYuSv9L4QUQdy5bTOxEI4_luezcak3MYjoBxa2RGM0dxWHJduy40gS/exec';
+    const form = document.getElementById('contactForm');
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        // INTERACTIVE STATE: Give feedback that the message is sending
+        btn.disabled = true;
+        btn.innerText = "Processing...";
+        status.innerText = "";
+        status.classList.remove('visible', 'success-text', 'error-text');
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                // INTERACTIVE SUCCESS STATE
+                status.innerText = "Success! Data sent to Sheets.";
+                status.classList.add('visible', 'success-text'); // Shows message in green
+                form.reset(); // Clears all inputs
+                
+                // Allow user to send again after a 2-second delay
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerText = "Send Message";
+                }, 2000);
+            })
+            .catch(error => {
+                // INTERACTIVE ERROR STATE
+                status.innerText = "Error! Something went wrong.";
+                status.classList.add('visible', 'error-text'); // Shows message in red
+                btn.disabled = false;
+                btn.innerText = "Send Message";
+            });
+    });
+</script>
+
+</body>
+</html>
